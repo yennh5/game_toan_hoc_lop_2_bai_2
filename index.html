@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Toán Lớp 2 - Học Kỳ 2</title>
+    <style>
+        body {
+            font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #e91e63;
+            text-align: center;
+            background: white;
+            padding: 15px 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        #quiz-container {
+            max-width: 800px;
+            width: 100%;
+        }
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+            border-top: 5px solid #2196f3;
+        }
+        .question-card h3 {
+            margin-top: 0;
+            color: #1565c0;
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+        .option-btn {
+            background: #e3f2fd;
+            border: 2px solid #90caf9;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #0d47a1;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #bbdefb;
+            transform: translateY(-2px);
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        .option-btn.correct {
+            background: #c8e6c9 !important;
+            border-color: #4caf50 !important;
+            color: #1b5e20 !important;
+        }
+        .option-btn.incorrect {
+            background: #ffcdd2 !important;
+            border-color: #f44336 !important;
+            color: #b71c1c !important;
+        }
+        .explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff9c4;
+            border-left: 5px solid #ffeb3b;
+            border-radius: 0 10px 10px 0;
+            display: none;
+            font-size: 1.05rem;
+            color: #5d4037;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .score-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌟 Bài Kiểm Tra Toán Lớp 2 - Cuối Học Kỳ 2 🌟</h1>
+    
+    <div id="quiz-container"></div>
+    
+    <div class="score-panel" id="score-panel">
+        Điểm: <span id="score">0</span> / 50
+    </div>
+
+    <script>
+        const questions = [{"question": "2 x 7 = ?", "options": ["16", "9", "12", "14"], "correctIndex": 3, "explanation": "2 nhân 7 bằng 14. (2 lấy 7 lần: 2+2+2+2+2+2+2 = 14)"}, {"question": "Đồng hồ chỉ 3 rưỡi. Kim dài chỉ số mấy?", "options": ["Số 6", "Số 3", "Số 9", "Số 12"], "correctIndex": 0, "explanation": "3 rưỡi tức là 3 giờ 30 phút. Kim dài chỉ phút ở vị trí số 6 tương ứng với 30 phút."}, {"question": "Con lợn cân nặng 50..., đơn vị thích hợp điền vào chỗ chấm là:", "options": ["km", "kg", "lít", "m"], "correctIndex": 1, "explanation": "Để đo khối lượng (cân nặng) ta dùng đơn vị ki-lô-gam (kg)."}, {"question": "Đồ vật nào sau đây có dạng khối trụ?", "options": ["Quả cam", "Mái nhà", "Viên gạch", "Hộp thịt hộp"], "correctIndex": 3, "explanation": "Hộp thịt hộp có 2 đáy là hình tròn và mặt xung quanh tròn, đó là dạng khối trụ."}, {"question": "Nhà Nam có 120 con gà. Mẹ Nam bán đi 45 con. Hỏi nhà Nam còn lại bao nhiêu con gà?", "options": ["85 con", "165 con", "75 con", "65 con"], "correctIndex": 2, "explanation": "Ta làm phép trừ: 120 - 45 = 75 (con gà)."}, {"question": "Hiệu của 562 và 128 là:", "options": ["334", "424", "444", "434"], "correctIndex": 3, "explanation": "562 - 128: 2 không trừ được 8 lấy 12-8=4 nhớ 1, 2 thêm 1 là 3, 6-3=3, 5-1=4. Kết quả 434."}, {"question": "5 x 8 = ?", "options": ["40", "45", "35", "30"], "correctIndex": 0, "explanation": "5 nhân 8 bằng 40. (Đếm thêm 5 tám lần: 5, 10, 15, 20, 25, 30, 35, 40)"}, {"question": "Thùng thứ nhất có 34 lít dầu. Thùng thứ hai có ít hơn thùng thứ nhất 9 lít. Hỏi thùng thứ hai có bao nhiêu lít dầu?", "options": ["25 lít", "23 lít", "35 lít", "43 lít"], "correctIndex": 0, "explanation": "Thùng thứ hai có số lít dầu là: 34 - 9 = 25 (lít)."}, {"question": "2 x 9 + 15 = ?", "options": ["33", "30", "43", "23"], "correctIndex": 0, "explanation": "Ta thực hiện phép nhân trước: 2 x 9 = 18. Sau đó lấy 18 + 15 = 33."}, {"question": "1 ngày có bao nhiêu giờ?", "options": ["12 giờ", "30 giờ", "60 giờ", "24 giờ"], "correctIndex": 3, "explanation": "Một ngày bắt đầu từ 12 giờ đêm hôm trước đến 12 giờ đêm hôm nay, kéo dài 24 giờ."}, {"question": "Tích của 5 và 4 là:", "options": ["1", "25", "20", "9"], "correctIndex": 2, "explanation": "Tích là kết quả của phép nhân. 5 x 4 = 20."}, {"question": "Tháng nào sau đây có 31 ngày?", "options": ["Tháng 2", "Tháng 10", "Tháng 11", "Tháng 4"], "correctIndex": 1, "explanation": "Theo lịch, tháng 10 có 31 ngày. Tháng 11 và 4 có 30 ngày, tháng 2 có 28 hoặc 29 ngày."}, {"question": "Đường gấp khúc ABCD gồm 3 đoạn thẳng AB = 3cm, BC = 2cm, CD = 4cm. Tính độ dài đường gấp khúc đó.", "options": ["5 cm", "10 cm", "9 cm", "6 cm"], "correctIndex": 2, "explanation": "Độ dài đường gấp khúc là tổng các đoạn: 3 + 2 + 4 = 9 (cm)."}, {"question": "Cô giáo có 20 quyển vở, cô chia đều cho 5 bạn. Hỏi mỗi bạn nhận được mấy quyển vở?", "options": ["6 quyển", "3 quyển", "5 quyển", "4 quyển"], "correctIndex": 3, "explanation": "Ta làm phép chia: 20 : 5 = 4 (quyển)."}, {"question": "Dấu thích hợp điền vào chỗ chấm: 678 ... 687", "options": [">", "+", "<", "="], "correctIndex": 2, "explanation": "Hai số có cùng hàng trăm là 6. Hàng chục 7 < 8 nên 678 < 687."}, {"question": "Số liền trước của số 500 là:", "options": ["509", "501", "499", "490"], "correctIndex": 2, "explanation": "Số liền trước thì bé hơn số đó 1 đơn vị. 500 - 1 = 499."}, {"question": "Đồ vật nào sau đây có dạng khối cầu?", "options": ["Quả bóng đá", "Hộp sữa", "Quyển sách", "Cái tủ"], "correctIndex": 0, "explanation": "Quả bóng đá có dạng khối cầu. Hộp sữa, cái tủ thường có dạng khối hộp chữ nhật."}, {"question": "Đoạn thẳng AB dài 1dm 5cm. Vậy đoạn thẳng AB dài bao nhiêu xăng-ti-mét?", "options": ["6 cm", "15 cm", "51 cm", "105 cm"], "correctIndex": 1, "explanation": "1dm = 10cm. 1dm 5cm = 10cm + 5cm = 15cm."}, {"question": "Số gồm 5 trăm, 3 chục và 8 đơn vị viết là:", "options": ["538", "835", "358", "583"], "correctIndex": 0, "explanation": "Ghép các chữ số theo thứ tự trăm, chục, đơn vị ta được số 538."}, {"question": "Mẹ mua 25kg gạo nếp và 18kg gạo tẻ. Hỏi mẹ đã mua tất cả bao nhiêu ki-lô-gam gạo?", "options": ["43 kg", "33 kg", "42 kg", "34 kg"], "correctIndex": 0, "explanation": "Ta làm phép cộng: 25 + 18 = 43 (kg)."}, {"question": "Tính: 870 - 320 = ?", "options": ["500", "650", "550", "590"], "correctIndex": 2, "explanation": "Trừ nhẩm: 87 chục trừ 32 chục còn 55 chục. Tức là 550."}, {"question": "1 ki-lô-mét bằng bao nhiêu mét?", "options": ["100 m", "10 m", "1000 m", "1 m"], "correctIndex": 2, "explanation": "Ki-lô-mét (km) là đơn vị đo độ dài lớn, 1 km = 1000 m."}, {"question": "Tìm x biết: x : 5 = 6", "options": ["11", "1", "25", "30"], "correctIndex": 3, "explanation": "Muốn tìm số bị chia (x), ta lấy thương (6) nhân với số chia (5). 6 x 5 = 30."}, {"question": "Tính giá trị biểu thức: 100 + 200 - 50 = ?", "options": ["350", "250", "150", "300"], "correctIndex": 1, "explanation": "Thực hiện từ trái qua phải: 100 + 200 = 300. Sau đó 300 - 50 = 250."}, {"question": "Kết quả của phép tính 600 - 254 là:", "options": ["346", "446", "356", "456"], "correctIndex": 0, "explanation": "0 không trừ được 4 lấy 10-4=6 nhớ 1. 5 thêm 1 là 6, 0 không trừ được 6 lấy 10-6=4 nhớ 1. 2 thêm 1 là 3, 6-3=3. Kết quả 346."}, {"question": "50 : 5 - 3 = ?", "options": ["6", "7", "5", "8"], "correctIndex": 1, "explanation": "Ta thực hiện phép chia trước: 50 : 5 = 10. Sau đó lấy 10 - 3 = 7."}, {"question": "35 : 5 = ?", "options": ["9", "6", "8", "7"], "correctIndex": 3, "explanation": "Vì 5 x 7 = 35 nên 35 : 5 = 7."}, {"question": "Chai nước khoáng cầm tay thường chứa khoảng bao nhiêu nước?", "options": ["500 lít", "5 lít", "500 ml", "50 lít"], "correctIndex": 2, "explanation": "Chai nước khoáng cầm tay thường có dung tích nhỏ, khoảng 500 ml (nửa lít)."}, {"question": "Tháng 2 của năm không nhuận có bao nhiêu ngày?", "options": ["30 ngày", "29 ngày", "28 ngày", "31 ngày"], "correctIndex": 2, "explanation": "Năm không nhuận tháng 2 có 28 ngày. Năm nhuận tháng 2 có 29 ngày."}, {"question": "Tính: 450 + 200 = ?", "options": ["550", "600", "470", "650"], "correctIndex": 3, "explanation": "Cộng nhẩm: 4 trăm cộng 2 trăm là 6 trăm, cộng thêm 50 là 650."}, {"question": "Tìm x biết: x - 125 = 300", "options": ["225", "425", "400", "175"], "correctIndex": 1, "explanation": "x là số bị trừ. Muốn tìm số bị trừ ta lấy hiệu cộng với số trừ: 300 + 125 = 425."}, {"question": "Số lớn nhất có 3 chữ số là:", "options": ["100", "999", "990", "987"], "correctIndex": 1, "explanation": "Số có 3 chữ số bắt đầu từ 100 đến 999. Vậy số lớn nhất là 999."}, {"question": "Thương của 16 và 2 là:", "options": ["14", "8", "4", "18"], "correctIndex": 1, "explanation": "Thương là kết quả của phép chia. 16 : 2 = 8."}, {"question": "Tổng của 236 và 145 là:", "options": ["281", "371", "391", "381"], "correctIndex": 3, "explanation": "236 + 145: 6+5=11 viết 1 nhớ 1, 3+4=7 thêm 1 là 8, 2+1=3. Kết quả 381."}, {"question": "Hình tứ giác có mấy cạnh?", "options": ["3 cạnh", "5 cạnh", "4 cạnh", "6 cạnh"], "correctIndex": 2, "explanation": "Hình tứ giác là hình có 4 cạnh và 4 góc."}, {"question": "Một cửa hàng có 350 quả dưa hấu. Cửa hàng nhập thêm 150 quả nữa. Hỏi cửa hàng có tất cả bao nhiêu quả?", "options": ["600 quả", "500 quả", "400 quả", "200 quả"], "correctIndex": 1, "explanation": "Nhập thêm nên ta dùng phép cộng: 350 + 150 = 500 (quả)."}, {"question": "Tìm x biết: 450 - x = 120", "options": ["570", "230", "300", "330"], "correctIndex": 3, "explanation": "x là số trừ. Muốn tìm số trừ ta lấy số bị trừ trừ đi hiệu: 450 - 120 = 330."}, {"question": "Mỗi can nhựa chứa được 5 lít nước mắm. Hỏi 6 can như thế chứa được bao nhiêu lít nước mắm?", "options": ["11 lít", "25 lít", "35 lít", "30 lít"], "correctIndex": 3, "explanation": "Ta làm phép nhân: 5 x 6 = 30 (lít)."}, {"question": "18 : 2 = ?", "options": ["8", "6", "7", "9"], "correctIndex": 3, "explanation": "Vì 2 x 9 = 18 nên 18 : 2 = 9."}, {"question": "Trong các số: 345, 543, 435, 354. Số bé nhất là:", "options": ["345", "354", "435", "543"], "correctIndex": 0, "explanation": "So sánh hàng trăm: 345 và 354 có hàng trăm nhỏ nhất (3). So sánh tiếp hàng chục: 4 < 5. Vậy 345 là nhỏ nhất."}, {"question": "Đoạn đường từ nhà Mai đến trường dài 1km. Mai đã đi được 600m. Hỏi Mai còn phải đi bao nhiêu mét nữa thì đến trường?", "options": ["400 m", "1600 m", "300 m", "500 m"], "correctIndex": 0, "explanation": "Đổi 1km = 1000m. Quãng đường còn lại là: 1000 - 600 = 400 (m)."}, {"question": "Số nào nhân với 2 thì bằng 12?", "options": ["10", "6", "7", "5"], "correctIndex": 1, "explanation": "Ta lấy 12 : 2 = 6. Vậy số đó là 6."}, {"question": "Trong vườn có 3 hàng cây bưởi, mỗi hàng có 5 cây. Hỏi trong vườn có tất cả bao nhiêu cây bưởi?", "options": ["15 cây", "10 cây", "8 cây", "20 cây"], "correctIndex": 0, "explanation": "Ta lấy số cây ở một hàng nhân với số hàng: 5 x 3 = 15 (cây)."}, {"question": "Một cửa hàng buổi sáng bán được 150kg đường, buổi chiều bán được nhiều hơn buổi sáng 50kg. Hỏi buổi chiều cửa hàng bán được bao nhiêu ki-lô-gam đường?", "options": ["200 kg", "100 kg", "250 kg", "300 kg"], "correctIndex": 0, "explanation": "Buổi chiều bán được là: 150 + 50 = 200 (kg)."}, {"question": "Cho hình chữ nhật, đặc điểm nào sau đây là đúng?", "options": ["Có 3 góc vuông", "Các cạnh đều bằng nhau", "Không có góc vuông nào", "Có 4 góc vuông"], "correctIndex": 3, "explanation": "Hình chữ nhật có 4 góc vuông và 2 cặp cạnh đối diện bằng nhau."}, {"question": "Đồng hồ chỉ kim ngắn ở số 8, kim dài ở số 12. Hỏi lúc đó là mấy giờ?", "options": ["8 giờ 12 phút", "12 giờ 8 phút", "12 giờ", "8 giờ"], "correctIndex": 3, "explanation": "Kim ngắn chỉ giờ (số 8), kim dài chỉ phút (số 12 là 0 phút). Vậy là 8 giờ đúng."}, {"question": "1 mét bằng bao nhiêu xăng-ti-mét?", "options": ["1 cm", "100 cm", "1000 cm", "10 cm"], "correctIndex": 1, "explanation": "1 mét (m) = 10 đê-xi-mét (dm) = 100 xăng-ti-mét (cm)."}, {"question": "Một cuộn dây điện dài 500m. Bố đã dùng hết 150m. Hỏi cuộn dây điện còn lại bao nhiêu mét?", "options": ["450 m", "250 m", "300 m", "350 m"], "correctIndex": 3, "explanation": "Ta làm phép trừ: 500 - 150 = 350 (m)."}, {"question": "Ngày 1 tháng 6 là thứ Tư. Hỏi ngày 8 tháng 6 là thứ mấy?", "options": ["Thứ Sáu", "Thứ Ba", "Thứ Tư", "Thứ Năm"], "correctIndex": 2, "explanation": "Từ ngày 1 đến ngày 8 cách nhau 7 ngày (đúng 1 tuần). Nên ngày 8 tháng 6 vẫn là thứ Tư."}, {"question": "Kết quả của phép tính 345 + 128 là:", "options": ["463", "472", "473", "483"], "correctIndex": 2, "explanation": "Hàng đơn vị: 5+8=13 viết 3 nhớ 1. Hàng chục: 4+2=6 thêm 1 là 7. Hàng trăm: 3+1=4. Kết quả 473."}];
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuestions() {
+            const container = document.getElementById('quiz-container');
+            const scoreDisplay = document.getElementById('score');
+
+            questions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                
+                const title = document.createElement('h3');
+                title.innerText = `Câu ${index + 1}: ${q.question}`;
+                card.appendChild(title);
+
+                const optionsGrid = document.createElement('div');
+                optionsGrid.className = 'options';
+
+                const explDiv = document.createElement('div');
+                explDiv.className = 'explanation';
+                explDiv.innerHTML = `<strong>💡 Giải thích:</strong> ${q.explanation}`;
+
+                let answered = false;
+
+                q.options.forEach((opt, optIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerText = opt;
+                    
+                    btn.onclick = () => {
+                        if(answered) return;
+                        answered = true;
+                        
+                        // Disable all buttons in this card
+                        Array.from(optionsGrid.children).forEach(b => b.disabled = true);
+
+                        if(optIndex === q.correctIndex) {
+                            btn.classList.add('correct');
+                            score++;
+                            scoreDisplay.innerText = score;
+                        } else {
+                            btn.classList.add('incorrect');
+                            // Highlight the correct one
+                            optionsGrid.children[q.correctIndex].classList.add('correct');
+                        }
+                        
+                        explDiv.style.display = 'block';
+                        answeredCount++;
+                        
+                        if(answeredCount === questions.length) {
+                            setTimeout(() => {
+                                alert(`Chúc mừng bé đã hoàn thành bài kiểm tra!\nĐiểm của bé là: ${score} / 50`);
+                            }, 500);
+                        }
+                    };
+                    optionsGrid.appendChild(btn);
+                });
+
+                card.appendChild(optionsGrid);
+                card.appendChild(explDiv);
+                container.appendChild(card);
+            });
+        }
+
+        // Initialize quiz on load
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>
